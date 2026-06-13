@@ -8,9 +8,42 @@
     <h1><%= title %></h1>
     <h4>起点点击错误或页面没同步，请<a href='javascript:f5()'>刷新</a></h4>
     <p><a href='https://github.com/WoeOm/you_jump_i_jump' target='_blank'>https://github.com/WoeOm/you_jump_i_jump</a></p>
-    <div id='screencap_box'>
-        <img id='screencap'  onclick='jump(event)' width=300 src='/images/jump_screencap/screencap.png'/>
+
+    <!-- Calibration Panel -->
+    <div id='calibration_panel' class='panel'>
+      <h3>校准参数</h3>
+      <div class='calibration-form'>
+        <label for='boom_input'>跳跃系数 (BOOM):</label>
+        <input type='number' id='boom_input' step='0.01' min='0.1' placeholder='默认 4.88' />
+        <button id='save_boom_btn'>保存</button>
+        <button id='reset_boom_btn'>重置默认</button>
+      </div>
+      <div id='calibration_status' class='status'></div>
+      <div class='calibration-info'>
+        <span>当前系数: <strong id='current_boom'>-</strong></span>
+        <span>默认系数: <strong id='default_boom'>-</strong></span>
+      </div>
     </div>
+
+    <div id='main_container'>
+      <!-- Screenshot Section -->
+      <div id='screencap_box'>
+        <img id='screencap' onclick='jump(event)' width=300 src='/images/jump_screencap/screencap.png'/>
+        <div id='screencap_status' class='status'></div>
+      </div>
+
+      <!-- Records Section -->
+      <div id='records_panel' class='panel'>
+        <h3>操作记录</h3>
+        <div class='records-actions'>
+          <button id='retry_last_btn' disabled>重试上一跳</button>
+          <button id='clear_records_btn'>清空记录</button>
+          <button id='refresh_screenshot_btn'>刷新截图</button>
+        </div>
+        <div id='records_list'></div>
+      </div>
+    </div>
+
     <div id='log'></div>
   </body>
   <script src='/javascripts/jquery.min.js' ></script>

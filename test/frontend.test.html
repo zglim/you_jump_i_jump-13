@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend Verification Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-item {
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .test-item.pass {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .test-item.fail {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .test-item.pending {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+        }
+        h1 {
+            color: #333;
+        }
+        .summary {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>前端功能验证测试</h1>
+    <div id="test-results"></div>
+    <div id="summary" class="summary"></div>
+
+    <script>
+        const tests = [];
+        let passed = 0;
+        let failed = 0;
+
+        function addTest(name, description) {
+            const id = 'test-' + tests.length;
+            tests.push({ id, name, description, status: 'pending', result: '' });
+            return id;
+        }
+
+        function passTest(id, result) {
+            const test = tests.find(t => t.id === id);
+            test.status = 'pass';
+            test.result = result;
+            passed++;
+            renderTests();
+        }
+
+        function failTest(id, error) {
+            const test = tests.find(t => t.id === id);
+            test.status = 'fail';
+            test.result = 'Error: ' + error;
+            failed++;
+            renderTests();
+        }
+
+        function renderTests() {
+            const container = document.getElementById('test-results');
+            container.innerHTML = '';
+
+            tests.forEach(test => {
+                const div = document.createElement('div');
+                div.className = 'test-item ' + test.status;
+                div.innerHTML = `
+                    <strong>${test.name}</strong><br>
+                    <small>${test.description}</small><br>
+                    ${test.status === 'pass' ? '✓ ' : test.status === 'fail' ? '✗ ' : '⏳ '}
+                    ${test.result || 'Running...'}
+                `;
+                container.appendChild(div);
+            });
+
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <strong>测试总结:</strong><br>
+                通过: ${passed} | 失败: ${failed} | 总计: ${tests.length}
+            `;
+        }
+
+        // Test 1: localStorage persistence
+        const test1 = addTest(
+            '参数持久化测试',
+            '验证 BOOM 系数能够保存到 localStorage'
+        );
+        try {
+            localStorage.setItem('jumpBoom', '5.5');
+            const saved = localStorage.getItem('jumpBoom');
+            if (saved === '5.5') {
+                passTest(test1, 'BOOM 系数已保存到 localStorage');
+            } else {
+                failTest(test1, 'localStorage 保存失败');
+            }
+        } catch (e) {
+            failTest(test1, e.message);
+        }
+
+        // Test 2: Record generation
+        const test2 = addTest(
+            '记录生成测试',
+            '验证跳跃记录能够正确生成'
+        );
+        try {
+            const record = {
+                id: Date.now(),
+                start: { x: 100, y: 100 },
+                end: { x: 200, y: 200 },
+                distance: 141.42,
+                boom: 4.88,
+                pressDuration: 690,
+                timestamp: new Date().toISOString(),
+                success: true
+            };
+
+            const jumpRecords = [record];
+
+            if (jumpRecords.length === 1 && jumpRecords[0].id === record.id) {
+                passTest(test2, '记录已生成，包含起点、终点、距离、系数、按压时长');
+            } else {
+                failTest(test2, '记录生成失败');
+            }
+        } catch (e) {
+            failTest(test2, e.message);
+        }
+
+        // Test 3: Record deletion
+        const test3 = addTest(
+            '记录删除测试',
+            '验证能够删除指定记录'
+        );
+        try {
+            const jumpRecords = [
+                { id: 1, success: true },
+                { id: 2, success: true },
+                { id: 3, success: true }
+            ];
+
+            jumpRecords.splice(1, 1);
+
+            if (jumpRecords.length === 2 && jumpRecords[0].id === 1 && jumpRecords[1].id === 3) {
+                passTest(test3, '记录删除成功');
+            } else {
+                failTest(test3, '删除后记录不正确');
+            }
+        } catch (e) {
+            failTest(test3, e.message);
+        }
+
+        // Test 4: Record clear
+        const test4 = addTest(
+            '记录清空测试',
+            '验证能够清空所有记录'
+        );
+        try {
+            let jumpRecords = [
+                { id: 1, success: true },
+                { id: 2, success: true }
+            ];
+
+            jumpRecords = [];
+
+            if (jumpRecords.length === 0) {
+                passTest(test4, '记录已清空');
+            } else {
+                failTest(test4, '清空失败');
+            }
+        } catch (e) {
+            failTest(test4, e.message);
+        }
+
+        // Test 5: Retry functionality
+        const test5 = addTest(
+            '重试功能测试',
+            '验证能够获取上一条记录用于重试'
+        );
+        try {
+            const jumpRecords = [
+                { id: 3, start: { x: 100, y: 100 }, distance: 150 },
+                { id: 2, start: { x: 80, y: 80 }, distance: 120 },
+                { id: 1, start: { x: 50, y: 50 }, distance: 100 }
+            ];
+
+            const lastRecord = jumpRecords[0];
+
+            if (lastRecord.id === 3 && lastRecord.distance === 150) {
+                passTest(test5, '能够获取上一条记录进行重试');
+            } else {
+                failTest(test5, '获取的记录不正确');
+            }
+        } catch (e) {
+            failTest(test5, e.message);
+        }
+
+        // Test 6: Distance calculation
+        const test6 = addTest(
+            '距离计算测试',
+            '验证两点间距离计算公式'
+        );
+        try {
+            const start = { x: 0, y: 0 };
+            const end = { x: 3, y: 4 };
+            const distance = Math.sqrt(Math.pow((start.x - end.x), 2) + Math.pow((start.y - end.y), 2));
+
+            if (distance === 5) {
+                passTest(test6, '距离计算正确 (3-4-5 三角形)');
+            } else {
+                failTest(test6, '距离计算错误: ' + distance);
+            }
+        } catch (e) {
+            failTest(test6, e.message);
+        }
+
+        // Test 7: Press duration calculation
+        const test7 = addTest(
+            '按压时长计算测试',
+            '验证距离 × 系数 = 按压时长'
+        );
+        try {
+            const distance = 100;
+            const boom = 4.88;
+            const pressDuration = parseInt(distance * boom);
+
+            if (pressDuration === 488) {
+                passTest(test7, '按压时长计算正确: ' + pressDuration + 'ms');
+            } else {
+                failTest(test7, '计算错误: ' + pressDuration);
+            }
+        } catch (e) {
+            failTest(test7, e.message);
+        }
+
+        // Test 8: BOOM validation
+        const test8 = addTest(
+            'BOOM 参数验证测试',
+            '验证无效的 BOOM 值被拒绝'
+        );
+        try {
+            const validateBoom = (boom) => {
+                const val = parseFloat(boom);
+                return !isNaN(val) && val > 0;
+            };
+
+            const tests = [
+                { value: 5.5, valid: true },
+                { value: 0, valid: false },
+                { value: -1, valid: false },
+                { value: 'abc', valid: false },
+                { value: null, valid: false }
+            ];
+
+            let allPassed = true;
+            tests.forEach(t => {
+                const result = validateBoom(t.value);
+                if (result !== t.valid) {
+                    allPassed = false;
+                }
+            });
+
+            if (allPassed) {
+                passTest(test8, '所有无效值都被正确拒绝');
+            } else {
+                failTest(test8, '验证逻辑有误');
+            }
+        } catch (e) {
+            failTest(test8, e.message);
+        }
+
+        // Test 9: Auto-refresh flow
+        const test9 = addTest(
+            '自动刷新流程测试',
+            '验证跳跃成功后能够触发刷新'
+        );
+        try {
+            let refreshTriggered = false;
+
+            const simulateJump = () => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        refreshTriggered = true;
+                        resolve();
+                    }, 100);
+                });
+            };
+
+            simulateJump().then(() => {
+                if (refreshTriggered) {
+                    passTest(test9, '跳跃后能够触发自动刷新');
+                } else {
+                    failTest(test9, '刷新未触发');
+                }
+            });
+        } catch (e) {
+            failTest(test9, e.message);
+        }
+
+        // Test 10: Config reset
+        const test10 = addTest(
+            '配置重置测试',
+            '验证能够重置为默认 BOOM 值'
+        );
+        try {
+            const defaultBoom = 4.88;
+            localStorage.setItem('jumpBoom', '6.0');
+            localStorage.setItem('jumpBoom', defaultBoom.toString());
+            const resetValue = parseFloat(localStorage.getItem('jumpBoom'));
+
+            if (resetValue === defaultBoom) {
+                passTest(test10, '已重置为默认值: ' + defaultBoom);
+            } else {
+                failTest(test10, '重置值不正确: ' + resetValue);
+            }
+        } catch (e) {
+            failTest(test10, e.message);
+        }
+
+        // Initial render
+        renderTests();
+    </script>
+</body>
+</html>

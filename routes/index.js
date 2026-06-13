@@ -1,14 +1,16 @@
-var express = require('express');
-var router = express.Router();
-var jump = require('../jump')
+/**
+ * Home page route — refreshes the screencap then renders the page.
+ */
 
-/* GET home page. */
-router.get('/', async function(req, res, next) {
-  try{
-      await jump.refreshScreencap()
+const express = require('express');
+const router = express.Router();
+const jumpService = require('../lib/jump');
 
-  } catch (e){
-    console.log(e)
+router.get('/', async function (req, res) {
+  try {
+    await jumpService.refreshScreencap();
+  } catch (err) {
+    console.error('[index] screencap refresh failed:', err.message);
   }
 
   res.render('index', { title: 'Jump One Jump' });

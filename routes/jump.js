@@ -1,26 +1,36 @@
-var express = require('express');
-var router = express.Router();
-var jump = require('../jump')
+/**
+ * Jump & refresh API routes.
+ * Thin handlers — all logic lives in lib/jump.js.
+ */
 
-/* GET users listing. */
-router.post('/', async function(req, res, next) {
+const express = require('express');
+const router = express.Router();
+const jumpService = require('../lib/jump');
+const response = require('../lib/response');
+
+/**
+ * POST / — Execute a jump.
+ * Expects { distance: <number> } in the request body.
+ */
+router.post('/', async function (req, res) {
   try {
-    await jump.iJump(req.body.distance);
-    res.send(JSON.stringify({error: 0}))
-  } catch (e) {
-      res.send(JSON.stringify({error: 1}));
+    await jumpService.performJump(req.body.distance);
+    response.success(res);
+  } catch (err) {
+    response.fail(res, err);
   }
-
 });
 
-router.post('/f5', async function(req, res, next) {
-    try {
-        await jump.refreshScreencap();
-        res.send(JSON.stringify({error: 0}))
-    } catch (e) {
-        res.send(JSON.stringify({error: 1}));
-    }
-
+/**
+ * POST /f5 — Refresh the screencap without jumping.
+ */
+router.post('/f5', async function (req, res) {
+  try {
+    await jumpService.refreshScreencap();
+    response.success(res);
+  } catch (err) {
+    response.fail(res, err);
+  }
 });
 
 module.exports = router;

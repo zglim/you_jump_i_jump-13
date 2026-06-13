@@ -1,26 +1,26 @@
 var express = require('express');
 var router = express.Router();
-var jump = require('../jump')
+var jumpService = require('../services/jump');
+var screencap = require('../services/screencap');
+var response = require('../services/response');
 
-/* GET users listing. */
-router.post('/', async function(req, res, next) {
-  try {
-    await jump.iJump(req.body.distance);
-    res.send(JSON.stringify({error: 0}))
-  } catch (e) {
-      res.send(JSON.stringify({error: 1}));
-  }
+/**
+ * POST /jumponejump
+ * 执行跳跃：接收 distance，校验 → 执行 → 刷新截图 → 统一响应
+ */
+router.post('/', response.wrap(async function (req, res) {
+  var distance = req.body.distance;
+  var result = await jumpService.executeJump(distance);
+  response.success(res, result);
+}));
 
-});
-
-router.post('/f5', async function(req, res, next) {
-    try {
-        await jump.refreshScreencap();
-        res.send(JSON.stringify({error: 0}))
-    } catch (e) {
-        res.send(JSON.stringify({error: 1}));
-    }
-
-});
+/**
+ * POST /jumponejump/f5
+ * 仅刷新截图
+ */
+router.post('/f5', response.wrap(async function (req, res) {
+  await screencap.refresh();
+  response.success(res, { screencapUrl: screencap.getImageUrl() });
+}));
 
 module.exports = router;

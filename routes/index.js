@@ -1,17 +1,19 @@
 var express = require('express');
 var router = express.Router();
-var jump = require('../jump')
+var screencap = require('../services/screencap');
+var response = require('../services/response');
 
-/* GET home page. */
-router.get('/', async function(req, res, next) {
-  try{
-      await jump.refreshScreencap()
-
-  } catch (e){
-    console.log(e)
+/**
+ * GET /
+ * 首页：尝试刷新截图后渲染页面；截图失败不阻断页面展示
+ */
+router.get('/', response.wrap(async function (req, res) {
+  try {
+    await screencap.refresh();
+  } catch (e) {
+    console.log('[index] screencap refresh skipped:', e.message);
   }
-
   res.render('index', { title: 'Jump One Jump' });
-});
+}));
 
 module.exports = router;

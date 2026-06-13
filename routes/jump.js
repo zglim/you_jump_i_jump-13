@@ -1,26 +1,34 @@
 var express = require('express');
 var router = express.Router();
-var jump = require('../jump')
+var jump = require('../jump');
 
-/* GET users listing. */
-router.post('/', async function(req, res, next) {
-  try {
-    await jump.iJump(req.body.distance);
-    res.send(JSON.stringify({error: 0}))
-  } catch (e) {
-      res.send(JSON.stringify({error: 1}));
-  }
-
+/* POST /jumponejump/ — execute a jump */
+router.post('/', async function (req, res, next) {
+    try {
+        var result = await jump.iJump(req.body.distance);
+        res.json(result);
+    } catch (e) {
+        // Structured errors from jump module have { error, message, detail }
+        if (e && e.error) {
+            res.json(e);
+        } else {
+            res.json(jump.makeResult(jump.ErrorCode.INTERNAL, '服务端内部错误', String(e)));
+        }
+    }
 });
 
-router.post('/f5', async function(req, res, next) {
+/* POST /jumponejump/f5 — refresh screencap only */
+router.post('/f5', async function (req, res, next) {
     try {
-        await jump.refreshScreencap();
-        res.send(JSON.stringify({error: 0}))
+        var result = await jump.refreshScreencap();
+        res.json(result);
     } catch (e) {
-        res.send(JSON.stringify({error: 1}));
+        if (e && e.error) {
+            res.json(e);
+        } else {
+            res.json(jump.makeResult(jump.ErrorCode.INTERNAL, '服务端内部错误', String(e)));
+        }
     }
-
 });
 
 module.exports = router;

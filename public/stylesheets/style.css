@@ -20,3 +20,32 @@ a {
   width: 310px;
   float: left;
 }
+
+/* Log panel */
+#log {
+  margin-left: 330px;
+  font-family: "Menlo", "Consolas", monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #fafafa;
+}
+
+#log div {
+  padding: 2px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+#log div:last-child {
+  border-bottom: none;
+}
+
+.log-info    { color: #555; }
+.log-success { color: #2e7d32; font-weight: bold; }
+.log-error   { color: #c62828; }
+.log-step    { color: #1565c0; font-style: italic; }
+.log-code    { color: #888; font-size: 12px; }
+.log-detail   { color: #999; font-size: 12px; display: block; padding-left: 20px; }

@@ -4,19 +4,50 @@ body {
 }
 
 img {
-  padding:0;
+  padding: 0;
   margin: 0;
 }
+
 a {
   color: #00B7FF;
 }
 
-#screencap{
-  padding:0;
+#screencap {
+  padding: 0;
   border: 1px solid #ccc;
+  cursor: pointer;
 }
 
 #screencap_box {
   width: 310px;
   float: left;
+}
+
+/* Log panel */
+#log {
+  margin-left: 330px;
+  padding: 10px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fafafa;
+  min-height: 200px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-family: "Menlo", "Consolas", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.log-step {
+  color: #555;
+}
+
+.log-ok {
+  color: #2a2;
+  font-weight: bold;
+}
+
+.log-err {
+  color: #c33;
+  font-weight: bold;
 }
